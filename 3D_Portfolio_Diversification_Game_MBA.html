@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>3D Portfolio Diversification Challenge</title>
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+    color: white;
+    overflow-x: hidden;
+    text-align: center;
+}
+h1 { margin-top: 20px; }
+
+#timer, #scoreboard {
+    position: fixed;
+    top: 15px;
+    padding: 10px 20px;
+    background: rgba(0,0,0,0.5);
+    border-radius: 12px;
+    font-weight: bold;
+}
+#timer { left: 20px; }
+#scoreboard { right: 20px; }
+
+.scene {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 60px;
+    perspective: 1000px;
+}
+
+.cube {
+    width: 140px;
+    height: 140px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 1s;
+    cursor: pointer;
+}
+
+.cube:hover {
+    transform: rotateY(180deg) rotateX(20deg);
+}
+
+.face {
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.front { background: rgba(255,255,255,0.1); }
+.back { background: rgba(0,255,150,0.3); transform: rotateY(180deg); }
+
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.progress-container {
+    width: 70%;
+    margin: 20px auto;
+    background: grey;
+    border-radius: 15px;
+    height: 25px;
+}
+
+.progress {
+    height: 100%;
+    width: 0%;
+    background: limegreen;
+    border-radius: 15px;
+}
+
+#quizSection { margin-top: 30px; }
+</style>
+</head>
+<body>
+
+<div id="timer">Time: 90</div>
+<div id="scoreboard">Score: 0</div>
+
+<h1>🚀 3D Portfolio Diversification Game</h1>
+<h2>Build Portfolio Based on Investor Goals</h2>
+
+<div class="scene">
+    <div class="cube" onclick="selectAsset('Equity',15,25)">
+        <div class="face front">📈 Equity<br>High Risk</div>
+        <div class="face back">Avg Return 12–15%</div>
+    </div>
+    <div class="cube" onclick="selectAsset('Debt',6,8)">
+        <div class="face front">💵 Debt<br>Low Risk</div>
+        <div class="face back">Avg Return 6–8%</div>
+    </div>
+    <div class="cube" onclick="selectAsset('Gold',8,12)">
+        <div class="face front">🥇 Gold<br>Hedge</div>
+        <div class="face back">Inflation Protection</div>
+    </div>
+    <div class="cube" onclick="selectAsset('RealEstate',10,15)">
+        <div class="face front">🏠 Real Estate</div>
+        <div class="face back">Rental + Capital Gain</div>
+    </div>
+</div>
+
+<h2>🎯 Goal Achievement Progress</h2>
+<div class="progress-container">
+    <div id="goalProgress" class="progress"></div>
+</div>
+
+<button onclick="startQuiz()">Start 10 MCQ Quiz</button>
+
+<div id="quizSection"></div>
+
+<script>
+let score = 0;
+let goalValue = 0;
+let timeLeft = 90;
+
+let timer = setInterval(function(){
+    timeLeft--;
+    document.getElementById("timer").innerHTML = "Time: " + timeLeft;
+    if(timeLeft <= 0){
+        clearInterval(timer);
+        alert("⏳ Time Up! Final Score: " + score);
+    }
+},1000);
+
+function selectAsset(name, returnRate, risk){
+    let volatility = Math.random() * risk;
+    let gain = Math.random() * returnRate - volatility/5;
+    gain = Math.max(gain,0);
+
+    goalValue += gain;
+    score += Math.floor(gain);
+
+    document.getElementById("scoreboard").innerHTML = "Score: " + score;
+
+    let progressPercent = Math.min(goalValue,100);
+    document.getElementById("goalProgress").style.width = progressPercent + "%";
+
+    alert(name + " added to portfolio! Simulated Return: " + gain.toFixed(2) + "%");
+}
+
+const quizData = [
+{q:"1. Diversification primarily reduces:",a:["Return","Risk","Liquidity","Taxes"],c:1},
+{q:"2. Long-term goals suit:",a:["Equity","Savings A/C","Cash","Gold only"],c:0},
+{q:"3. Short-term goals suit:",a:["Equity","Crypto","Debt instruments","Venture Capital"],c:2},
+{q:"4. Risk-return tradeoff implies:",a:["Higher risk higher potential return","No risk high return","Fixed outcome","Zero volatility"],c:0},
+{q:"5. Gold acts as:",a:["Speculation only","Inflation hedge","Daily liquidity tool","Zero return asset"],c:1},
+{q:"6. Asset allocation depends on:",a:["Age & Goals","Weather","Social Media","Luck"],c:0},
+{q:"7. Equity volatility is:",a:["Low","Moderate","High","Zero"],c:2},
+{q:"8. Debt provides:",a:["Stable income","Speculative growth","Extreme volatility","Crypto exposure"],c:0},
+{q:"9. Real estate generates:",a:["Rental income","Nothing","Only tax","Daily liquidity"],c:0},
+{q:"10. A diversified portfolio:",a:["Reduces unsystematic risk","Eliminates all risk","Guarantees profit","Avoids inflation"],c:0}
+];
+
+function startQuiz(){
+    let html = "<h2>🧠 Diversification Quiz</h2>";
+    quizData.forEach((item,i)=>{
+        html += "<p>"+item.q+"</p>";
+        item.a.forEach((opt,index)=>{
+            html += `<button onclick="checkAnswer(${i},${index})">${opt}</button><br>`;
+        });
+    });
+    document.getElementById("quizSection").innerHTML = html;
+}
+
+function checkAnswer(qIndex,ans){
+    if(ans === quizData[qIndex].c){
+        score += 10;
+        alert("✅ Correct! +10 points");
+    } else {
+        alert("❌ Incorrect!");
+    }
+    document.getElementById("scoreboard").innerHTML = "Score: " + score;
+}
+</script>
+
+</body>
+</html>
